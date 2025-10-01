@@ -1,0 +1,1040 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Chase Quest</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #1a2a6c, #b21f1f, #fdbb2d);
+            color: white;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 20px;
+        }
+        
+        header {
+            text-align: center;
+            margin-bottom: 20px;
+            width: 100%;
+            max-width: 800px;
+        }
+        
+        h1 {
+            font-size: 3rem;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.5);
+            background: linear-gradient(135deg, #ff9966, #ff5e62);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            font-weight: 800;
+        }
+        
+        .subtitle {
+            font-size: 1.4rem;
+            margin-bottom: 25px;
+            opacity: 0.9;
+            font-weight: bold;
+            text-shadow: 1px 1px 2px rgba(0, 0, 0, 0.7);
+        }
+        
+        .game-container {
+            background-color: rgba(0, 0, 0, 0.7);
+            border-radius: 15px;
+            padding: 20px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+            width: 100%;
+            max-width: 800px;
+            margin-bottom: 20px;
+            position: relative;
+        }
+        
+        #game-canvas {
+            width: 100%;
+            height: 450px;
+            background-color: #1a1a1a;
+            border-radius: 10px;
+            display: block;
+            margin: 0 auto;
+        }
+        
+        .controls {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 20px;
+            flex-wrap: wrap;
+        }
+        
+        .player-controls, .game-info {
+            background: rgba(255, 255, 255, 0.1);
+            padding: 15px;
+            border-radius: 10px;
+            margin: 10px 0;
+            flex: 1;
+            min-width: 300px;
+        }
+        
+        .player-controls {
+            margin-right: 10px;
+        }
+        
+        h2 {
+            font-size: 1.4rem;
+            margin-bottom: 15px;
+            color: #fdbb2d;
+        }
+        
+        .key-container {
+            display: flex;
+            align-items: center;
+            margin-bottom: 10px;
+        }
+        
+        .key {
+            display: inline-block;
+            width: 40px;
+            height: 40px;
+            background: linear-gradient(135deg, #6a11cb, #2575fc);
+            border-radius: 5px;
+            text-align: center;
+            line-height: 40px;
+            margin-right: 15px;
+            font-weight: bold;
+            box-shadow: 0 4px 0 #1a2a6c;
+        }
+        
+        .instructions {
+            background: rgba(0, 0, 0, 0.4);
+            padding: 20px;
+            border-radius: 10px;
+            margin-top: 20px;
+            width: 100%;
+            max-width: 800px;
+        }
+        
+        .instructions ul {
+            list-style-type: none;
+            padding: 10px;
+        }
+        
+        .instructions li {
+            margin-bottom: 15px;
+            padding-left: 5px;
+            display: flex;
+            align-items: center;
+            font-size: 1.1rem;
+        }
+        
+        .instructions li span {
+            margin-right: 10px;
+            font-size: 1.4rem;
+        }
+        
+        .score-display {
+            font-size: 1.2rem;
+            font-weight: bold;
+            color: #fdbb2d;
+        }
+        
+        .loading {
+            text-align: center;
+            padding: 20px;
+            font-size: 1.2rem;
+        }
+        
+        .game-over, .game-win {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: rgba(0, 0, 0, 0.9);
+            padding: 30px;
+            border-radius: 15px;
+            text-align: center;
+            z-index: 10;
+            display: none;
+            width: 80%;
+            max-width: 400px;
+        }
+        
+        .game-over h2, .game-win h2 {
+            color: #ff4d4d;
+            font-size: 2.5rem;
+            margin-bottom: 20px;
+        }
+        
+        .game-win h2 {
+            color: #4dff4d;
+        }
+        
+        .restart-btn {
+            background: linear-gradient(135deg, #6a11cb, #2575fc);
+            border: none;
+            color: white;
+            padding: 12px 25px;
+            border-radius: 50px;
+            font-size: 1.1rem;
+            cursor: pointer;
+            margin-top: 20px;
+            transition: all 0.3s;
+        }
+        
+        .restart-btn:hover {
+            transform: scale(1.05);
+            box-shadow: 0 0 15px rgba(255, 255, 255, 0.3);
+        }
+        
+        .timer {
+            font-size: 1.2rem;
+            color: #ff9966;
+            font-weight: bold;
+        }
+        
+        .difficulty-selector {
+            display: flex;
+            justify-content: center;
+            margin-bottom: 20px;
+            gap: 15px;
+        }
+        
+        .difficulty-btn {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 50px;
+            font-size: 1rem;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        
+        .difficulty-btn.easy {
+            background: linear-gradient(135deg, #4CAF50, #8BC34A);
+            color: white;
+        }
+        
+        .difficulty-btn.medium {
+            background: linear-gradient(135deg, #FF9800, #FFC107);
+            color: white;
+        }
+        
+        .difficulty-btn.hard {
+            background: linear-gradient(135deg, #F44336, #E91E63);
+            color: white;
+        }
+        
+        .difficulty-btn.active {
+            transform: scale(1.1);
+            box-shadow: 0 0 15px rgba(255, 255, 255, 0.5);
+        }
+        
+        .difficulty-info {
+            text-align: center;
+            margin-top: 10px;
+            font-size: 0.9rem;
+            opacity: 0.8;
+        }
+        
+        @media (max-width: 700px) {
+            .controls {
+                flex-direction: column;
+            }
+            
+            .player-controls {
+                margin-right: 0;
+                margin-bottom: 10px;
+            }
+            
+            h1 {
+                font-size: 2.2rem;
+            }
+            
+            .difficulty-selector {
+                flex-direction: column;
+                align-items: center;
+            }
+            
+            .difficulty-btn {
+                width: 150px;
+            }
+            
+            .instructions li {
+                font-size: 1rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <h1>Chase Quest</h1>
+        <p class="subtitle">Dodge. Dash. Collect!</p>
+        
+        <div class="difficulty-selector">
+            <button class="difficulty-btn easy active" data-difficulty="easy">Easy</button>
+            <button class="difficulty-btn medium" data-difficulty="medium">Medium</button>
+            <button class="difficulty-btn hard" data-difficulty="hard">Hard</button>
+        </div>
+        <div class="difficulty-info" id="difficulty-info">
+            Easy: Slower enemy, fewer obstacles
+        </div>
+    </header>
+    
+    <div class="game-container">
+        <canvas id="game-canvas"></canvas>
+        <div class="loading" id="loading-message">Loading game environment...</div>
+        
+        <div class="game-over" id="game-over">
+            <h2>Game Over!</h2>
+            <p>The enemy caught you before collecting all coins.</p>
+            <p>Your score: <span id="final-score">0</span></p>
+            <button class="restart-btn" onclick="initGame()">Play Again</button>
+        </div>
+        
+        <div class="game-win" id="game-win">
+            <h2>You Win!</h2>
+            <p>You collected all coins before the enemy caught you!</p>
+            <p>Your score: <span id="win-score">0</span></p>
+            <button class="restart-btn" onclick="initGame()">Play Again</button>
+        </div>
+    </div>
+    
+    <div class="controls">
+        <div class="player-controls">
+            <h2>Controls</h2>
+            <div class="key-container">
+                <div class="key">↑</div>
+                <span>Move Forward</span>
+            </div>
+            <div class="key-container">
+                <div class="key">↓</div>
+                <span>Move Backward</span>
+            </div>
+            <div class="key-container">
+                <div class="key">←</div>
+                <span>Rotate Left</span>
+            </div>
+            <div class="key-container">
+                <div class="key">→</div>
+                <span>Rotate Right</span>
+            </div>
+        </div>
+        
+        <div class="game-info">
+            <h2>Game Info</h2>
+            <p>Collect all coins before the enemy catches you!</p>
+            <p class="score-display">Score: <span id="score">0</span></p>
+            <p>Coins left: <span id="coins-left">10</span></p>
+            <p class="timer">Enemy speed: <span id="enemy-speed">3</span></p>
+            <p class="timer">Difficulty: <span id="difficulty-level">Easy</span></p>
+            <p class="timer">Obstacles: <span id="obstacle-count">4</span></p>
+        </div>
+    </div>
+    
+    <div class="instructions">
+        <h2>🎮 How to Play</h2>
+        <ul>
+            <li><span>⬅️➡️⬆️⬇️</span> Move your character using the arrow keys.</li>
+            <li><span>💰</span> Collect all coins to win.</li>
+            <li><span>⚠️</span> Avoid the chasing orb – it pursues you!</li>
+            <li><span>➡️</span> Follow the directional indicator to navigate.</li>
+        </ul>
+    </div>
+
+    <!-- JavaScript implementation of the game -->
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const canvas = document.getElementById('game-canvas');
+            const ctx = canvas.getContext('2d');
+            const loadingMessage = document.getElementById('loading-message');
+            const scoreElement = document.getElementById('score');
+            const coinsLeftElement = document.getElementById('coins-left');
+            const gameOverElement = document.getElementById('game-over');
+            const gameWinElement = document.getElementById('game-win');
+            const finalScoreElement = document.getElementById('final-score');
+            const winScoreElement = document.getElementById('win-score');
+            const enemySpeedElement = document.getElementById('enemy-speed');
+            const difficultyLevelElement = document.getElementById('difficulty-level');
+            const difficultyInfoElement = document.getElementById('difficulty-info');
+            const obstacleCountElement = document.getElementById('obstacle-count');
+            
+            // Set canvas size
+            canvas.width = canvas.offsetWidth;
+            canvas.height = canvas.offsetHeight;
+            
+            // Game dimensions
+            const WIDTH = canvas.width;
+            const HEIGHT = canvas.height;
+            
+            // Colors (Original theme)
+            const SKY_BLUE = [135, 206, 235];
+            const GROUND_GREEN = [34, 139, 34];
+            const RED = [255, 0, 0];
+            const BLUE = [0, 120, 255];
+            const YELLOW = [255, 215, 0];
+            const BLACK = [0, 0, 0];
+            const WHITE = [255, 255, 255];
+            const EVIL_RED = [220, 20, 60];
+            
+            // Player properties
+            let player_x = WIDTH / 2;
+            let player_y = HEIGHT / 2;
+            const player_radius = 15;
+            const player_speed = 5;
+            let player_angle = 0;
+            
+            // Enemy properties
+            let enemy_x = 100;
+            let enemy_y = 100;
+            const enemy_radius = 18;
+            let enemy_speed = 3;
+            let enemy_path = [];
+            let path_update_counter = 0;
+            
+            // Game objects
+            let obstacles = [];
+            let coins = [];
+            let score = 0;
+            let gameActive = true;
+            
+            // Difficulty settings
+            let difficulty = "easy";
+            const difficultySettings = {
+                easy: {
+                    enemySpeed: 2.5,
+                    obstacleCount: 4,
+                    pathUpdateFrequency: 70,
+                    description: "Easy: Slower enemy, fewer obstacles"
+                },
+                medium: {
+                    enemySpeed: 3.5,
+                    obstacleCount: 6,
+                    pathUpdateFrequency: 50,
+                    description: "Medium: Moderate enemy speed, normal obstacles"
+                },
+                hard: {
+                    enemySpeed: 4.5,
+                    obstacleCount: 8,
+                    pathUpdateFrequency: 30,
+                    description: "Hard: Faster enemy, more obstacles"
+                }
+            };
+            
+            // Grid for pathfinding
+            const GRID_SIZE = 20;
+            const COLS = Math.floor(WIDTH / GRID_SIZE);
+            const ROWS = Math.floor(HEIGHT / GRID_SIZE);
+            
+            // Key states
+            const keys = {
+                ArrowUp: false,
+                ArrowDown: false,
+                ArrowLeft: false,
+                ArrowRight: false
+            };
+            
+            // Set up difficulty buttons
+            document.querySelectorAll('.difficulty-btn').forEach(button => {
+                button.addEventListener('click', function() {
+                    // Update active button
+                    document.querySelectorAll('.difficulty-btn').forEach(btn => {
+                        btn.classList.remove('active');
+                    });
+                    this.classList.add('active');
+                    
+                    // Set difficulty
+                    difficulty = this.getAttribute('data-difficulty');
+                    difficultyLevelElement.textContent = difficulty.charAt(0).toUpperCase() + difficulty.slice(1);
+                    difficultyInfoElement.textContent = difficultySettings[difficulty].description;
+                    
+                    // Restart game with new difficulty
+                    if (!loadingMessage.style.display || loadingMessage.style.display === 'none') {
+                        initGame();
+                    }
+                });
+            });
+            
+            // Check if a position is valid for coin placement
+            function isValidCoinPosition(x, y, radius) {
+                // Check if too close to player start position
+                const distToPlayer = Math.sqrt(Math.pow(x - WIDTH/2, 2) + Math.pow(y - HEIGHT/2, 2));
+                if (distToPlayer < 80) return false;
+                
+                // Check if inside an obstacle
+                for (const obstacle of obstacles) {
+                    if (x > obstacle.x - radius && x < obstacle.x + obstacle.width + radius &&
+                        y > obstacle.y - radius && y < obstacle.y + obstacle.height + radius) {
+                        return false;
+                    }
+                }
+                
+                // Check if too close to other coins
+                for (const coin of coins) {
+                    const dist = Math.sqrt(Math.pow(x - coin.x, 2) + Math.pow(y - coin.y, 2));
+                    if (dist < 40) { // Minimum distance between coins
+                        return false;
+                    }
+                }
+                
+                // Check if too close to edges
+                if (x < radius + 10 || x > WIDTH - radius - 10 || 
+                    y < radius + 10 || y > HEIGHT - radius - 10) {
+                    return false;
+                }
+                
+                return true;
+            }
+            
+            // Create obstacles and coins with safe placement
+            function initGame() {
+                const settings = difficultySettings[difficulty];
+                enemy_speed = settings.enemySpeed;
+                
+                obstacles = [];
+                coins = [];
+                
+                // Create obstacles that don't spawn on the player
+                for (let i = 0; i < settings.obstacleCount; i++) {
+                    let obstacle;
+                    let validPosition = false;
+                    let attempts = 0;
+                    
+                    // Keep generating positions until we find one that doesn't block the player
+                    while (!validPosition && attempts < 100) {
+                        obstacle = {
+                            x: Math.random() * (WIDTH - 100) + 50,
+                            y: Math.random() * (HEIGHT - 100) + 50,
+                            width: Math.random() * 40 + 30,
+                            height: Math.random() * 40 + 30
+                        };
+                        
+                        // Check if obstacle is too close to player start position
+                        const distToPlayer = Math.sqrt(
+                            Math.pow(obstacle.x + obstacle.width/2 - WIDTH/2, 2) + 
+                            Math.pow(obstacle.y + obstacle.height/2 - HEIGHT/2, 2)
+                        );
+                        
+                        if (distToPlayer > 120) {
+                            validPosition = true;
+                        }
+                        
+                        attempts++;
+                    }
+                    
+                    if (validPosition) {
+                        obstacles.push(obstacle);
+                    }
+                }
+                
+                // Update obstacle count display
+                obstacleCountElement.textContent = settings.obstacleCount;
+                
+                // Create coins with safe placement
+                for (let i = 0; i < 10; i++) {
+                    let coin;
+                    let validPosition = false;
+                    let attempts = 0;
+                    
+                    while (!validPosition && attempts < 200) {
+                        coin = {
+                            x: Math.random() * (WIDTH - 40) + 20,
+                            y: Math.random() * (HEIGHT - 40) + 20,
+                            active: true
+                        };
+                        
+                        if (isValidCoinPosition(coin.x, coin.y, 10)) {
+                            validPosition = true;
+                            coins.push(coin);
+                        }
+                        
+                        attempts++;
+                    }
+                }
+                
+                score = 0;
+                player_x = WIDTH / 2;
+                player_y = HEIGHT / 2;
+                player_angle = 0;
+                enemy_x = 100;
+                enemy_y = 100;
+                enemy_path = [];
+                path_update_counter = 0;
+                gameActive = true;
+                
+                gameOverElement.style.display = 'none';
+                gameWinElement.style.display = 'none';
+                
+                updateScore();
+            }
+            
+            // Draw a rectangle with 3D effect
+            function draw3DRect(x, y, width, height, color) {
+                ctx.fillStyle = `rgb(${color[0]}, ${color[1]}, ${color[2]})`;
+                ctx.fillRect(x, y, width, height);
+                
+                // Draw a "top" side to give 3D effect
+                ctx.beginPath();
+                ctx.moveTo(x, y);
+                ctx.lineTo(x + width, y);
+                ctx.lineTo(x + width - 10, y - 10);
+                ctx.lineTo(x - 10, y - 10);
+                ctx.closePath();
+                ctx.fillStyle = `rgb(${Math.max(0, color[0]-55)}, ${Math.max(0, color[1]-55)}, ${Math.max(0, color[2]-55)})`;
+                ctx.fill();
+                
+                // Draw a "right" side to give 3D effect
+                ctx.beginPath();
+                ctx.moveTo(x + width, y);
+                ctx.lineTo(x + width, y + height);
+                ctx.lineTo(x + width - 10, y + height - 10);
+                ctx.lineTo(x + width - 10, y - 10);
+                ctx.closePath();
+                ctx.fillStyle = `rgb(${Math.max(0, color[0]-105)}, ${Math.max(0, color[1]-105)}, ${Math.max(0, color[2]-105)})`;
+                ctx.fill();
+            }
+            
+            // Draw a circle with 3D effect
+            function draw3DCircle(x, y, radius, color, isEnemy = false) {
+                ctx.beginPath();
+                ctx.arc(x, y, radius, 0, 2 * Math.PI);
+                ctx.fillStyle = `rgb(${color[0]}, ${color[1]}, ${color[2]})`;
+                ctx.fill();
+                
+                if (isEnemy) {
+                    // Draw evil eyes
+                    ctx.beginPath();
+                    ctx.arc(x - 5, y - 5, 4, 0, 2 * Math.PI);
+                    ctx.arc(x + 5, y - 5, 4, 0, 2 * Math.PI);
+                    ctx.fillStyle = 'white';
+                    ctx.fill();
+                    
+                    ctx.beginPath();
+                    ctx.arc(x - 5, y - 5, 2, 0, 2 * Math.PI);
+                    ctx.arc(x + 5, y - 5, 2, 0, 2 * Math.PI);
+                    ctx.fillStyle = 'black';
+                    ctx.fill();
+                    
+                    // Draw evil mouth
+                    ctx.beginPath();
+                    ctx.arc(x, y + 5, 5, 0.2, Math.PI - 0.2, false);
+                    ctx.lineWidth = 2;
+                    ctx.strokeStyle = 'black';
+                    ctx.stroke();
+                } else {
+                    // Draw a highlight to give 3D effect
+                    ctx.beginPath();
+                    ctx.arc(x - radius/3, y - radius/3, radius/3, 0, 2 * Math.PI);
+                    ctx.fillStyle = 'rgba(255, 255, 255, 0.6)';
+                    ctx.fill();
+                }
+            }
+            
+            // Draw the player with direction
+            function drawPlayer(x, y, radius, angle) {
+                draw3DCircle(x, y, radius, BLUE);
+                
+                // Draw a direction indicator
+                const direction_x = x + radius * Math.cos(angle);
+                const direction_y = y - radius * Math.sin(angle);
+                ctx.beginPath();
+                ctx.moveTo(x, y);
+                ctx.lineTo(direction_x, direction_y);
+                ctx.strokeStyle = 'black';
+                ctx.lineWidth = 3;
+                ctx.stroke();
+            }
+            
+            // Draw the enemy
+            function drawEnemy(x, y, radius) {
+                draw3DCircle(x, y, radius, EVIL_RED, true);
+                
+                // Draw a menacing aura
+                ctx.beginPath();
+                ctx.arc(x, y, radius + 5, 0, 2 * Math.PI);
+                ctx.strokeStyle = 'rgba(255, 0, 0, 0.5)';
+                ctx.lineWidth = 2;
+                ctx.stroke();
+            }
+            
+            // Draw the game scene
+            function drawGame() {
+                // Draw sky and ground
+                ctx.fillStyle = `rgb(${SKY_BLUE[0]}, ${SKY_BLUE[1]}, ${SKY_BLUE[2]})`;
+                ctx.fillRect(0, 0, WIDTH, HEIGHT/2);
+                
+                ctx.fillStyle = `rgb(${GROUND_GREEN[0]}, ${GROUND_GREEN[1]}, ${GROUND_GREEN[2]})`;
+                ctx.fillRect(0, HEIGHT/2, WIDTH, HEIGHT/2);
+                
+                // Draw obstacles with 3D effect
+                obstacles.forEach(obstacle => {
+                    draw3DRect(obstacle.x, obstacle.y, obstacle.width, obstacle.height, RED);
+                });
+                
+                // Draw coins with 3D effect
+                coins.forEach(coin => {
+                    if (coin.active) {
+                        draw3DCircle(coin.x, coin.y, 10, YELLOW);
+                    }
+                });
+                
+                // Draw player
+                drawPlayer(player_x, player_y, player_radius, player_angle);
+                
+                // Draw enemy
+                drawEnemy(enemy_x, enemy_y, enemy_radius);
+            }
+            
+            // Check if a circle collides with any obstacle
+            function checkObstacleCollision(x, y, radius) {
+                for (const obstacle of obstacles) {
+                    // Find the closest point on the obstacle to the circle
+                    const closestX = Math.max(obstacle.x, Math.min(x, obstacle.x + obstacle.width));
+                    const closestY = Math.max(obstacle.y, Math.min(y, obstacle.y + obstacle.height));
+                    
+                    // Calculate the distance between the circle's center and this closest point
+                    const distanceX = x - closestX;
+                    const distanceY = y - closestY;
+                    const distance = Math.sqrt(distanceX * distanceX + distanceY * distanceY);
+                    
+                    // If the distance is less than the circle's radius, there is a collision
+                    if (distance < radius) {
+                        return true;
+                    }
+                }
+                return false;
+            }
+            
+            // Check if a grid cell is walkable
+            function isCellWalkable(gridX, gridY) {
+                const x = gridX * GRID_SIZE;
+                const y = gridY * GRID_SIZE;
+                
+                for (const obstacle of obstacles) {
+                    if (x + GRID_SIZE > obstacle.x && x < obstacle.x + obstacle.width &&
+                        y + GRID_SIZE > obstacle.y && y < obstacle.y + obstacle.height) {
+                        return false;
+                    }
+                }
+                
+                return true;
+            }
+            
+            // A* pathfinding algorithm
+            function findPath(startX, startY, targetX, targetY) {
+                // Convert pixel coordinates to grid coordinates
+                const startGridX = Math.floor(startX / GRID_SIZE);
+                const startGridY = Math.floor(startY / GRID_SIZE);
+                const targetGridX = Math.floor(targetX / GRID_SIZE);
+                const targetGridY = Math.floor(targetY / GRID_SIZE);
+                
+                // If target is in an obstacle, find the nearest walkable cell
+                let actualTargetX = targetGridX;
+                let actualTargetY = targetGridY;
+                
+                if (!isCellWalkable(targetGridX, targetGridY)) {
+                    // Find the nearest walkable cell to the target
+                    let minDist = Infinity;
+                    for (let y = 0; y < ROWS; y++) {
+                        for (let x = 0; x < COLS; x++) {
+                            if (isCellWalkable(x, y)) {
+                                const dist = Math.abs(x - targetGridX) + Math.abs(y - targetGridY);
+                                if (dist < minDist) {
+                                    minDist = dist;
+                                    actualTargetX = x;
+                                    actualTargetY = y;
+                                }
+                            }
+                        }
+                    }
+                }
+                
+                // Initialize open and closed lists
+                const openList = [];
+                const closedList = Array(ROWS).fill().map(() => Array(COLS).fill(false));
+                
+                // Create a node for the starting position
+                const startNode = {
+                    x: startGridX,
+                    y: startGridY,
+                    g: 0,
+                    h: Math.abs(startGridX - actualTargetX) + Math.abs(startGridY - actualTargetY),
+                    f: 0,
+                    parent: null
+                };
+                startNode.f = startNode.g + startNode.h;
+                
+                openList.push(startNode);
+                
+                // While there are nodes to explore
+                while (openList.length > 0) {
+                    // Find the node with the lowest f score
+                    let lowestIndex = 0;
+                    for (let i = 1; i < openList.length; i++) {
+                        if (openList[i].f < openList[lowestIndex].f) {
+                            lowestIndex = i;
+                        }
+                    }
+                    
+                    const currentNode = openList[lowestIndex];
+                    
+                    // If we've reached the target, reconstruct the path
+                    if (currentNode.x === actualTargetX && currentNode.y === actualTargetY) {
+                        const path = [];
+                        let node = currentNode;
+                        
+                        while (node !== null) {
+                            path.unshift({
+                                x: node.x * GRID_SIZE + GRID_SIZE / 2,
+                                y: node.y * GRID_SIZE + GRID_SIZE / 2
+                            });
+                            node = node.parent;
+                        }
+                        
+                        return path;
+                    }
+                    
+                    // Move current node from open to closed list
+                    openList.splice(lowestIndex, 1);
+                    closedList[currentNode.y][currentNode.x] = true;
+                    
+                    // Check all neighbors
+                    const neighbors = [
+                        {x: currentNode.x, y: currentNode.y - 1}, // Up
+                        {x: currentNode.x + 1, y: currentNode.y}, // Right
+                        {x: currentNode.x, y: currentNode.y + 1}, // Down
+                        {x: currentNode.x - 1, y: currentNode.y}, // Left
+                    ];
+                    
+                    for (const neighbor of neighbors) {
+                        // Skip if out of bounds
+                        if (neighbor.x < 0 || neighbor.x >= COLS || neighbor.y < 0 || neighbor.y >= ROWS) {
+                            continue;
+                        }
+                        
+                        // Skip if in closed list or not walkable
+                        if (closedList[neighbor.y][neighbor.x] || !isCellWalkable(neighbor.x, neighbor.y)) {
+                            continue;
+                        }
+                        
+                        // Calculate g score
+                        const gScore = currentNode.g + 1;
+                        
+                        // Check if this node is already in the open list
+                        let inOpenList = false;
+                        for (const node of openList) {
+                            if (node.x === neighbor.x && node.y === neighbor.y) {
+                                inOpenList = true;
+                                if (gScore < node.g) {
+                                    node.g = gScore;
+                                    node.f = node.g + node.h;
+                                    node.parent = currentNode;
+                                }
+                                break;
+                            }
+                        }
+                        
+                        // If not in open list, add it
+                        if (!inOpenList) {
+                            const h = Math.abs(neighbor.x - actualTargetX) + Math.abs(neighbor.y - actualTargetY);
+                            openList.push({
+                                x: neighbor.x,
+                                y: neighbor.y,
+                                g: gScore,
+                                h: h,
+                                f: gScore + h,
+                                parent: currentNode
+                            });
+                        }
+                    }
+                }
+                
+                // No path found
+                return [];
+            }
+            
+            // Update the enemy position to chase the player with pathfinding
+            function updateEnemy() {
+                const settings = difficultySettings[difficulty];
+                
+                // Update path occasionally or when player moves significantly
+                path_update_counter++;
+                if (path_update_counter > settings.pathUpdateFrequency || enemy_path.length === 0 ||
+                    Math.abs(player_x - enemy_x) > 100 || 
+                    Math.abs(player_y - enemy_y) > 100) {
+                    enemy_path = findPath(enemy_x, enemy_y, player_x, player_y);
+                    path_update_counter = 0;
+                }
+                
+                // Follow the path if one exists
+                if (enemy_path.length > 1) {
+                    const nextPoint = enemy_path[1];
+                    const dx = nextPoint.x - enemy_x;
+                    const dy = nextPoint.y - enemy_y;
+                    const dist = Math.sqrt(dx * dx + dy * dy);
+                    
+                    if (dist < 5) {
+                        // Reached the point, remove it from path
+                        enemy_path.shift();
+                    } else if (dist > 0) {
+                        // Move toward the point
+                        enemy_x += (dx / dist) * enemy_speed;
+                        enemy_y += (dy / dist) * enemy_speed;
+                    }
+                } else {
+                    // Fallback: direct movement toward player
+                    const dx = player_x - enemy_x;
+                    const dy = player_y - enemy_y;
+                    const distance = Math.sqrt(dx * dx + dy * dy);
+                    
+                    // Normalize and apply speed
+                    if (distance > 0) {
+                        enemy_x += (dx / distance) * enemy_speed;
+                        enemy_y += (dy / distance) * enemy_speed;
+                    }
+                }
+                
+                // Update enemy speed display
+                enemySpeedElement.textContent = enemy_speed.toFixed(1);
+                
+                // Check if enemy caught player
+                const playerDistance = Math.sqrt(
+                    Math.pow(player_x - enemy_x, 2) + 
+                    Math.pow(player_y - enemy_y, 2)
+                );
+                
+                if (playerDistance < player_radius + enemy_radius && gameActive) {
+                    gameActive = false;
+                    finalScoreElement.textContent = score;
+                    gameOverElement.style.display = 'block';
+                }
+            }
+            
+            // Update the game state
+            function updateGame() {
+                if (!gameActive) return;
+                
+                // Handle player movement
+                let new_player_x = player_x;
+                let new_player_y = player_y;
+                
+                if (keys.ArrowUp) {
+                    new_player_x += player_speed * Math.cos(player_angle);
+                    new_player_y -= player_speed * Math.sin(player_angle);
+                }
+                if (keys.ArrowDown) {
+                    new_player_x -= player_speed * Math.cos(player_angle);
+                    new_player_y += player_speed * Math.sin(player_angle);
+                }
+                if (keys.ArrowLeft) {
+                    player_angle += 0.1;
+                }
+                if (keys.ArrowRight) {
+                    player_angle -= 0.1;
+                }
+                
+                // Check for obstacle collision before updating player position
+                if (!checkObstacleCollision(new_player_x, new_player_y, player_radius)) {
+                    player_x = new_player_x;
+                    player_y = new_player_y;
+                } else {
+                    // Try to move in X direction only
+                    if (!checkObstacleCollision(new_player_x, player_y, player_radius)) {
+                        player_x = new_player_x;
+                    }
+                    // Try to move in Y direction only
+                    if (!checkObstacleCollision(player_x, new_player_y, player_radius)) {
+                        player_y = new_player_y;
+                    }
+                }
+                
+                // Keep player on screen
+                player_x = Math.max(player_radius, Math.min(WIDTH - player_radius, player_x));
+                player_y = Math.max(player_radius, Math.min(HEIGHT - player_radius, player_y));
+                
+                // Check for coin collection
+                let coinsCollected = 0;
+                coins.forEach(coin => {
+                    if (coin.active) {
+                        const dx = coin.x - player_x;
+                        const dy = coin.y - player_y;
+                        const distance = Math.sqrt(dx * dx + dy * dy);
+                        
+                        if (distance < player_radius + 10) {
+                            coin.active = false;
+                            score += 10;
+                            coinsCollected++;
+                        }
+                    }
+                });
+                
+                if (coinsCollected > 0) {
+                    updateScore();
+                }
+                
+                // Update enemy position
+                updateEnemy();
+            }
+            
+            // Update score display
+            function updateScore() {
+                scoreElement.textContent = score;
+                
+                const activeCoins = coins.filter(coin => coin.active).length;
+                coinsLeftElement.textContent = activeCoins;
+                
+                if (activeCoins === 0 && gameActive) {
+                    // Player wins!
+                    gameActive = false;
+                    winScoreElement.textContent = score;
+                    gameWinElement.style.display = 'block';
+                }
+            }
+            
+            // Game loop
+            function gameLoop() {
+                ctx.clearRect(0, 0, WIDTH, HEIGHT);
+                
+                updateGame();
+                drawGame();
+                
+                requestAnimationFrame(gameLoop);
+            }
+            
+            // Event listeners for keyboard
+            document.addEventListener('keydown', function(event) {
+                if (keys.hasOwnProperty(event.key)) {
+                    keys[event.key] = true;
+                    event.preventDefault();
+                }
+            });
+            
+            document.addEventListener('keyup', function(event) {
+                if (keys.hasOwnProperty(event.key)) {
+                    keys[event.key] = false;
+                    event.preventDefault();
+                }
+            });
+            
+            // Prevent arrow keys from scrolling the page
+            window.addEventListener('keydown', function(e) {
+                if(['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].indexOf(e.key) > -1) {
+                    e.preventDefault();
+                }
+            }, false);
+            
+            // Initialize and start the game
+            window.initGame = initGame;
+            initGame();
+            loadingMessage.style.display = 'none';
+            gameLoop();
+        });
+    </script>
+</body>
+</html>
